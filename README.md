@@ -59,7 +59,7 @@ Ils affichent les mêmes sections et ne diffèrent que par la façon de choisir 
 
 | Widget | URL | Choix du médicament |
 |---|---|---|
-| Fiche médicament | `https://envt-chuvac.github.io/anses-medvet/fiche/` | Ligne sélectionnée dans le document, ou barre de recherche (nom, n° AMM, code GTIN, n° d'identification) |
+| Fiche médicament | `https://envt-chuvac.github.io/anses-medvet/fiche/` | Ligne sélectionnée dans le document, ou barre de recherche (nom, n° AMM ; code GTIN ou n° d'identification, complet ou début à partir de 3 chiffres) |
 | Classeur | `https://envt-chuvac.github.io/anses-medvet/classeur/` | Navigation de fiche en fiche parmi les médicaments retenus par quatre filtres |
 
 Dans Grist : widget **Personnalisé** lié à la table **Medicaments**, accès **complet** (les widgets lisent

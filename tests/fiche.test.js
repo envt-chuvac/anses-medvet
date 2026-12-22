@@ -36,7 +36,14 @@ const meds = [
 ok(F.search(meds, 'vitamine')[0].id === 1, 'recherche par nom');
 ok(F.search(meds, 'b12').map((m) => m.id).join() === '3,1', 'nom commençant par la saisie d\'abord');
 ok(F.search(meds, 'FR/V/5403932')[0].id === 1, 'recherche par n° AMM');
-ok(F.search(meds, '3605870001453', 30, new Map([['3605870001453', 2]]))[0].id === 2, 'recherche par code GTIN');
+const codes = [{ code: '3605870001453', kind: 'GTIN', m: meds[0] }, { code: '3605870001460', kind: 'GTIN', m: meds[0] },
+  { code: '3597132000001', kind: 'GTIN', m: meds[1] }, { code: '296590', kind: "N° d'identification", m: meds[0] }];
+ok(F.codeKey('03605870001453') === '3605870001453' && F.codeKey(3605870001453) === '3605870001453', 'clé de code sans zéros en tête');
+ok(F.search(meds, '3605870001453', 30, codes)[0].match === 'GTIN 3605870001453', 'GTIN-13 complet');
+ok(F.search(meds, '03605870001453', 30, codes)[0].id === 1, 'GTIN-14 (zéro en tête)');
+ok(F.search(meds, '360587', 30, codes).length === 1, 'début de GTIN, sans doublon');
+ok(F.search(meds, '3597', 30, codes)[0].id === 2, 'début de GTIN');
+ok(F.search(meds, '296590', 30, codes)[0].match.startsWith("N° d'identification"), 'numéro d\'identification');
 ok(F.search(meds, '').length === 0, 'saisie vide');
 
 // Filtres (classeur)
