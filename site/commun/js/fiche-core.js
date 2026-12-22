@@ -67,18 +67,34 @@ const Fiche = (() => {
   const distinct = (rows, col) => [...new Set(rows.map((r) => txt(r[col])).filter(Boolean))];
 
   // ---------- Recherche de médicaments ----------
-  // index : [{ id, label, n (nom normalisé), amm (n° AMM normalisé) }] ; codes : Map(GTIN ou Num_Ident -> id)
-  // Chiffres seuls (7 à 14) : code GTIN ou numéro d'identification exact.
+  // Code en chiffres, sans zéros en tête (un GTIN-14 lu « 03605870001453 » = GTIN-13 « 3605870001453 »)
+  const codeKey = (v) => fmtCode(v).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+
+  // index : [{ n (nom normalisé), amm (n° AMM normalisé), ... }] ; codes : [{ code, kind, m }] (m : élément de index).
+  // Saisie de 3 chiffres ou plus (espaces, points et tirets ignorés) : codes égaux, puis codes qui
+  // commencent par la saisie ; chaque résultat porte le code trouvé (champ match).
   // Sinon tous les mots doivent figurer dans le nom (ou dans le n° AMM) ;
   // les noms qui commencent par la saisie, puis par le premier mot, d'abord.
   function search(index, q, limit = 30, codes = null) {
     const n = norm(q);
     if (!n) return [];
-    const digits = q.replace(/\s/g, '');
-    if (/^\d{4,14}$/.test(digits) && codes) {
-      const id = codes.get(digits);
-      const m = id && index.find((x) => x.id === id);
-      if (m) return [m];
+    const raw = q.replace(/[\s.\-]/g, '');
+    if (/^\d{3,14}$/.test(raw) && codes) {
+      const digits = raw.length >= 8 ? codeKey(raw) : raw;
+      const exact = []; const prefix = []; const seen = new Set();
+      for (const c of codes) {
+        if (!c.code.startsWith(digits)) continue;
+        (c.code === digits ? exact : prefix).push(c);
+      }
+      prefix.sort((a, b) => a.code.length - b.code.length || a.code.localeCompare(b.code));
+      const out = [];
+      for (const c of exact.concat(prefix)) {
+        if (seen.has(c.m)) continue;
+        seen.add(c.m);
+        out.push(Object.assign({}, c.m, { match: `${c.kind} ${c.code}` }));
+        if (out.length >= limit) break;
+      }
+      if (out.length) return out;
     }
     const words = n.split(' ');
     const hits = index.filter((m) => words.every((w) => m.n.includes(w)) || (m.amm && words.every((w) => m.amm.includes(w))));
@@ -143,7 +159,7 @@ const Fiche = (() => {
     return values.filter((x) => { const n = norm(x.value); return words.every((w) => n.includes(w)); });
   }
 
-  return { search, highlight, cellValues, matches, applyFilters, facet, matchValues, norm, txt, fmtDate, fmtNum, fmtCode, qty,
+  return { codeKey, search, highlight, cellValues, matches, applyFilters, facet, matchValues, norm, txt, fmtDate, fmtNum, fmtCode, qty,
     toRows, refId, groupByRef, byText, groupVoies, distinct };
 })();
 if (typeof module !== 'undefined') module.exports = Fiche;

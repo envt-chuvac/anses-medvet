@@ -20,6 +20,9 @@
           <input id="q" type="search" class="form-control" autocomplete="off" spellcheck="false"
                  placeholder="Rechercher un médicament (nom, n° AMM, code GTIN)…"
                  aria-label="Rechercher un médicament" aria-controls="results" aria-expanded="false" role="combobox">
+          <button id="btnScan" class="btn btn-outline-secondary" type="button" title="Scanner le code-barres (GTIN) d'une boîte">
+            <i class="bi bi-upc-scan"></i><span class="d-none d-sm-inline ms-1">Scanner</span>
+          </button>
         </div>
         <div id="results" class="list-group shadow d-none" role="listbox"></div>
       </div>
@@ -43,6 +46,7 @@
 
 <script src="../commun/js/fiche-core.js"></script>
 <script src="../commun/js/fiche-ui.js"></script>
+<script src="../commun/js/scan.js"></script>
 <script src="js/recherche.js"></script>
 </body>
 </html>
