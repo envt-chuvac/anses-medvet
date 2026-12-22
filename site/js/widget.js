@@ -7,7 +7,7 @@
   'use strict';
   // Copie publiée chaque nuit par GitHub Actions (le serveur de l'ANSES n'autorise pas les requêtes CORS)
   const DATAGOUV_URL = 'https://www.data.gouv.fr/api/1/datasets/r/7a6e415d-1627-4051-963f-4d572ec27e5c';
-  const DEFAULT_URL = 'https://dlafon31.github.io/anses-medvet/data/amm-vet-fr.xls';
+  const DEFAULT_URL = new URL('data/amm-vet-fr.xls', location.href).href;
   const $ = (id) => document.getElementById(id);
   const norm = Refresher.norm;
   let workbook = null; let sourceLabel = ''; let busy = false;
