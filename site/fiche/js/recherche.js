@@ -7,10 +7,10 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const { txt, norm } = Fiche;
+  const { txt, norm, fmtCode } = Fiche;
 
-  let index = [];   // { id, label, n, amm, sub } pour la recherche
-  let codes = [];   // { code, kind, m } : numéros d'identification et codes GTIN de chaque médicament
+  let index = [];        // { id, label, n, amm, sub } pour la recherche
+  let codes = new Map(); // code GTIN ou numéro d'identification -> numéro de ligne
 
   const ui = FicheUI.init({
     onMedsLoaded: () => {
@@ -18,23 +18,13 @@
         id: m.id, label: txt(m.Nom_du_medicament), n: norm(m.Nom_du_medicament), amm: norm(m.N_AMM),
         sub: [txt(m.N_AMM), txt(m.Nom_du_titulaire)].filter(Boolean).join(' · '),
       }));
-      codes = [];
-      index.forEach((m, i) => {
-        const r = ui.state.rows[i];
-        if (r.Num_Ident !== null && r.Num_Ident !== undefined && r.Num_Ident !== '') codes.push({ code: Fiche.codeKey(r.Num_Ident), kind: 'N° d\'identification', m });
-      });
+      ui.state.rows.forEach((m) => { if (m.Num_Ident !== null && m.Num_Ident !== undefined && m.Num_Ident !== '') codes.set(fmtCode(m.Num_Ident), m.id); });
       if (ui.state.current) ui.render(ui.state.current);
     },
     onRelLoaded: ({ gtin }) => {
-      const byId = new Map(index.map((m) => [m.id, m]));
-      codes = codes.filter((c) => c.kind !== 'GTIN');
-      gtin.forEach((r) => {
-        const m = byId.get(Fiche.refId(r.N_d_identification));
-        const code = txt(r.Code_GTIN) ? Fiche.codeKey(r.Code_GTIN) : '';
-        if (m && code) codes.push({ code, kind: 'GTIN', m });
-      });
+      gtin.forEach((r) => { const id = Fiche.refId(r.N_d_identification); if (id && txt(r.Code_GTIN)) codes.set(fmtCode(r.Code_GTIN), id); });
     },
-    emptyText: () => (ui.state.rows.length ? 'Sélectionnez un médicament dans le document, recherchez-le ou scannez son code-barres.' : 'Chargement des fiches…'),
+    emptyText: () => (ui.state.rows.length ? 'Sélectionnez un médicament dans le document ou recherchez-le ci-dessus.' : 'Chargement des fiches…'),
   });
   const { esc } = ui;
 
@@ -55,7 +45,7 @@
       return;
     }
     results.innerHTML = hits.map((m, i) => `<div class="list-group-item list-group-item-action ${i === active ? 'active-item' : ''}" role="option" data-i="${i}">
-      <div>${Fiche.highlight(m.label, input.value, esc)}</div><div class="small text-secondary mono">${esc(m.match || m.sub)}</div></div>`).join('');
+      <div>${Fiche.highlight(m.label, input.value, esc)}</div><div class="small text-secondary mono">${esc(m.sub)}</div></div>`).join('');
     results.classList.remove('d-none'); input.setAttribute('aria-expanded', 'true');
   }
   function closeResults() { results.classList.add('d-none'); input.setAttribute('aria-expanded', 'false'); active = -1; }
@@ -74,16 +64,6 @@
   results.addEventListener('mousedown', (e) => { const it = e.target.closest('[data-i]'); if (it) { e.preventDefault(); choose(+it.dataset.i); } });
   // Fermeture différée (laisse passer le clic sur un résultat), annulée si le champ a repris le focus
   input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) closeResults(); }, 150));
-  // ---------- Scan du code-barres d'une boîte (GTIN) ----------
-  $('btnScan').addEventListener('click', () => Scan.open({
-    onCode: (gtin) => {
-      input.value = gtin;
-      hits = Fiche.search(index, gtin, 30, codes); active = hits.length ? 0 : -1;
-      if (hits.length === 1) { choose(0); return; }        // un seul médicament : fiche ouverte directement
-      input.focus(); showResults();
-      if (!hits.length) results.innerHTML = `<div class="list-group-item text-secondary">Aucun médicament pour le code GTIN ${esc(gtin)}</div>`;
-    },
-  }));
   input.addEventListener('focus', () => { if (input.value.trim()) showResults(); });
 
 })();

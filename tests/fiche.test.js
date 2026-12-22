@@ -36,14 +36,7 @@ const meds = [
 ok(F.search(meds, 'vitamine')[0].id === 1, 'recherche par nom');
 ok(F.search(meds, 'b12').map((m) => m.id).join() === '3,1', 'nom commençant par la saisie d\'abord');
 ok(F.search(meds, 'FR/V/5403932')[0].id === 1, 'recherche par n° AMM');
-const codes = [{ code: '3605870001453', kind: 'GTIN', m: meds[0] }, { code: '3605870001460', kind: 'GTIN', m: meds[0] },
-  { code: '3597132000001', kind: 'GTIN', m: meds[1] }, { code: '296590', kind: "N° d'identification", m: meds[0] }];
-ok(F.codeKey('03605870001453') === '3605870001453' && F.codeKey(3605870001453) === '3605870001453', 'clé de code sans zéros en tête');
-ok(F.search(meds, '3605870001453', 30, codes)[0].match === 'GTIN 3605870001453', 'GTIN-13 complet');
-ok(F.search(meds, '03605870001453', 30, codes)[0].id === 1, 'GTIN-14 lu par un scanner (zéro en tête)');
-ok(F.search(meds, '360587', 30, codes).length === 1, 'début de GTIN, sans doublon');
-ok(F.search(meds, '3597', 30, codes)[0].id === 2, 'début de GTIN');
-ok(F.search(meds, '296590', 30, codes)[0].match.startsWith("N° d'identification"), 'numéro d\'identification');
+ok(F.search(meds, '3605870001453', 30, new Map([['3605870001453', 2]]))[0].id === 2, 'recherche par code GTIN');
 ok(F.search(meds, '').length === 0, 'saisie vide');
 
 // Filtres (classeur)
@@ -63,12 +56,4 @@ ok(F.matchValues(F.facet(rows, 'Codes_GTIN', {}), '360587').length === 1, 'reche
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 ok(F.highlight('Cyanocobalamine', 'cobal', esc) === 'Cyano<mark>cobal</mark>amine', 'surlignage');
-// Lecture de code-barres
-const S = require('../site/commun/js/scan.js');
-ok(S.gtinFromText('3605870001453') === '3605870001453', 'EAN-13');
-ok(S.gtinFromText('03605870001453') === '3605870001453', 'GTIN-14');
-ok(S.gtinFromText('(01)03605870001453(17)281231(10)A12') === '3605870001453', 'GS1 lisible');
-ok(S.gtinFromText('0103605870001453172812311012345') === '3605870001453', 'GS1 DataMatrix brut');
-ok(S.gtinFromText(']d20103605870001453\u001d10LOT1') === '3605870001453', 'GS1 avec préfixe de symbologie et séparateur');
-ok(S.gtinFromText('https://exemple.fr') === '', 'pas de GTIN');
 console.log(`fiche : ${n} vérifications OK`);

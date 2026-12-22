@@ -59,7 +59,7 @@ Ils affichent les mêmes sections et ne diffèrent que par la façon de choisir 
 
 | Widget | URL | Choix du médicament |
 |---|---|---|
-| Fiche médicament | `https://envt-chuvac.github.io/anses-medvet/fiche/` | Ligne sélectionnée dans le document, barre de recherche (nom, n° AMM ; code GTIN ou n° d'identification, complet ou début à partir de 3 chiffres) ou **scan du code-barres** de la boîte |
+| Fiche médicament | `https://envt-chuvac.github.io/anses-medvet/fiche/` | Ligne sélectionnée dans le document, ou barre de recherche (nom, n° AMM, code GTIN, n° d'identification) |
 | Classeur | `https://envt-chuvac.github.io/anses-medvet/classeur/` | Navigation de fiche en fiche parmi les médicaments retenus par quatre filtres |
 
 Dans Grist : widget **Personnalisé** lié à la table **Medicaments**, accès **complet** (les widgets lisent
@@ -98,20 +98,9 @@ se rabat (état mémorisé sur l'appareil) ; la ligne de navigation reste visibl
 | `site/commun/css/fiche.css` | Styles communs |
 | `site/commun/js/fiche-core.js` | Fonctions sans DOM : formats, regroupements, recherche, filtres |
 | `site/commun/js/fiche-ui.js` | Sections de la fiche, chargement des tables, thème, liaison avec Grist |
-| `site/fiche/index.html`, `site/fiche/js/recherche.js` | Widget « Fiche médicament » : barre de recherche, bouton Scanner |
-| `site/commun/js/scan.js` | Lecture de code-barres (EAN-13/8, UPC, GS1 DataMatrix, GS1-128, QR) : caméra en direct ou photo |
+| `site/fiche/index.html`, `site/fiche/js/recherche.js` | Widget « Fiche médicament » : barre de recherche |
 | `site/classeur/index.html`, `site/classeur/js/classeur.js` | Widget « Classeur » : filtres et navigation |
 | `tests/fiche.test.js` | Tests de `fiche-core.js` |
 
 Ouverts hors de Grist, les deux widgets affichent seulement un message : les données de l'ANSES sont publiées
 en classeur Excel, que le mode démonstration de la version ANSM (fichiers texte) ne sait pas lire.
-
-## Scanner le code-barres d'une boîte (fiche)
-
-Le bouton **Scanner** ouvre la caméra arrière et lit le code-barres de la boîte (EAN-13, ou GS1 DataMatrix :
-le GTIN est extrait de l'identifiant (01), et le zéro de tête d'un GTIN-14 est ignoré). S'il n'y a qu'un
-médicament pour ce code, sa fiche s'ouvre ; sinon les résultats s'affichent.
-
-Si le navigateur ou Grist refuse la caméra en direct dans le widget, le bouton **Prendre une photo** ouvre
-l'appareil photo du téléphone et lit le code sur la photo. Décodage : `BarcodeDetector` du navigateur (Chrome
-Android), sinon la bibliothèque ZXing (`@zxing/library` 0.21.3, chargée à la demande depuis jsDelivr).
